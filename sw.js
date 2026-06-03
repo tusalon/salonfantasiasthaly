@@ -1,6 +1,6 @@
 // sw.js - Service Worker para Salón Fantasías Thaly
 
-const CACHE_NAME = 'salonfantasiasthaly-v1';
+const CACHE_NAME = 'salonfantasiasthaly-v49';
 const urlsToCache = [
   '/salonfantasiasthaly/',
   '/salonfantasiasthaly/index.html',
@@ -17,7 +17,16 @@ const urlsToCache = [
   '/salonfantasiasthaly/icons/icon-152x152.png',
   '/salonfantasiasthaly/icons/icon-192x192.png',
   '/salonfantasiasthaly/icons/icon-384x384.png',
-  '/salonfantasiasthaly/icons/icon-512x512.png'
+  '/salonfantasiasthaly/icons/icon-512x512.png',
+  '/salonfantasiasthaly/vendor/react.production.min.js',
+  '/salonfantasiasthaly/vendor/react-dom.production.min.js',
+  '/salonfantasiasthaly/vendor/babel.min.js',
+  '/salonfantasiasthaly/vendor/bcrypt.min.js',
+  '/salonfantasiasthaly/vendor/tailwind-browser.js',
+  '/salonfantasiasthaly/vendor/lucide/lucide.css',
+  '/salonfantasiasthaly/vendor/lucide/lucide.woff2',
+  '/salonfantasiasthaly/utils/push-config.js',
+  '/salonfantasiasthaly/utils/push-notifications.js'
 ];
 
 // ============================================
@@ -137,6 +146,51 @@ self.addEventListener('message', event => {
       });
     });
   }
+});
+
+// ============================================
+// WEB PUSH OPCIONAL
+// ============================================
+self.addEventListener('push', event => {
+  let payload = {};
+
+  try {
+    payload = event.data ? event.data.json() : {};
+  } catch (error) {
+    payload = {
+      title: 'RservasRoma',
+      body: event.data ? event.data.text() : 'Tienes una nueva notificación'
+    };
+  }
+
+  const title = payload.title || 'RservasRoma';
+  const options = {
+    body: payload.body || 'Tienes una nueva notificación',
+    icon: '/salonfantasiasthaly/icons/icon-192x192.png',
+    badge: '/salonfantasiasthaly/icons/icon-96x96.png',
+    tag: payload.tag || 'rservasroma',
+    data: {
+      url: payload.url || '/salonfantasiasthaly/admin.html',
+      ...(payload.data || {})
+    }
+  };
+
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+
+  const targetUrl = event.notification?.data?.url || '/salonfantasiasthaly/admin.html';
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then(clientList => {
+      for (const client of clientList) {
+        if (client.url.includes(targetUrl) && 'focus' in client) return client.focus();
+      }
+      if (clients.openWindow) return clients.openWindow(targetUrl);
+      return null;
+    })
+  );
 });
 
 console.log('✅ Service Worker configurado para Salón Fantasías Thaly');
