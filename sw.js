@@ -1,6 +1,6 @@
 // sw.js - Service Worker para Salón Fantasías Thaly
 
-const CACHE_NAME = 'salonfantasiasthaly-v49';
+const CACHE_NAME = 'salonfantasiasthaly-v56';
 const urlsToCache = [
   '/salonfantasiasthaly/',
   '/salonfantasiasthaly/index.html',
